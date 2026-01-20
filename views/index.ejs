@@ -3,22 +3,156 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>Document</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Register - Social App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
 </head>
-<body>
-    <div class="w-full min-h-screen bg-zinc-900 text-white p-10">
-        <h3 class="text3xl mb-5">Create Account</h3>
-        <form  action="/register" method="post">
-            <input class="px-3 py-2 rounded-md outline-none bg-transparent border-2 border-zinc-800"type="text" placeholder="username" name="username">
-            <input class="px-3 py-2 rounded-md outline-none bg-transparent border-2 border-zinc-800"type="text" placeholder="name" name="name">
-            <input class="px-3 py-2 rounded-md outline-none bg-transparent border-2 border-zinc-800"type="number" placeholder="age" name="age">
-            <input class="px-3 py-2 rounded-md outline-none bg-transparent border-2 border-zinc-800"type="email" placeholder="email" name="email">
-            <input class="px-3 py-2 rounded-md outline-none bg-transparent border-2 border-zinc-800"type="password" placeholder="password" name="password">
-            <input class="px-5 py-2 rounded-md  bg-blue-500" type="submit" value ="Create Account">
-        </form>
-        <p class="mt-4">Already have an account? <a href="/login" class="text-blue-500 hover:underline">Login here</a></p>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md animate-fade-in-up">
+        <!-- Logo/Header -->
+        <div class="text-center mb-8">
+            <div class="inline-block bg-white p-4 rounded-full mb-4 card-shadow">
+                <i class="fas fa-share-nodes text-5xl text-purple-600"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Join Social</h1>
+            <p class="text-purple-200">Connect with friends and the world around you</p>
+        </div>
+
+        <!-- Registration Card -->
+        <div class="bg-white rounded-2xl card-shadow p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Create Account</h2>
+            
+            <form action="/register" method="POST" class="space-y-4">
+                <!-- Username -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-user text-gray-400"></i>
+                    </div>
+                    <input 
+                        class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-all input-focus" 
+                        type="text" 
+                        placeholder="Username" 
+                        name="username"
+                        required
+                        minlength="3"
+                    >
+                </div>
+
+                <!-- Full Name -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-id-card text-gray-400"></i>
+                    </div>
+                    <input 
+                        class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-all input-focus" 
+                        type="text" 
+                        placeholder="Full Name" 
+                        name="name"
+                        required
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <input 
+                        class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-all input-focus" 
+                        type="email" 
+                        placeholder="Email Address" 
+                        name="email"
+                        required
+                    >
+                </div>
+
+                <!-- Age -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-calendar text-gray-400"></i>
+                    </div>
+                    <input 
+                        class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-all input-focus" 
+                        type="number" 
+                        placeholder="Age" 
+                        name="age"
+                        min="13"
+                        max="120"
+                    >
+                </div>
+
+                <!-- Password -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input 
+                        class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-all input-focus" 
+                        type="password" 
+                        placeholder="Password (min 6 characters)" 
+                        name="password"
+                        required
+                        minlength="6"
+                    >
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transform hover:scale-[1.02] transition-all shadow-lg hover:shadow-xl"
+                >
+                    <i class="fas fa-user-plus mr-2"></i>Create Account
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-white text-gray-500">Already have an account?</span>
+                </div>
+            </div>
+
+            <!-- Login Link -->
+            <a 
+                href="/login" 
+                class="block w-full text-center bg-gray-100 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-200 transition-all"
+            >
+                <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-purple-100 mt-6 text-sm">
+            By signing up, you agree to our Terms & Privacy Policy
+        </p>
     </div>
 </body>
 </html>

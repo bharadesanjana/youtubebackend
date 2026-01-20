@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed - Social App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .post-card {
+            transition: all 0.3s ease;
+        }
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+        .like-btn.liked {
+            color: #ef4444;
+        }
+        .profile-pic {
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-share-nodes text-2xl text-purple-600"></i>
+                    <span class="text-xl font-bold text-gray-800">Social</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input 
+                            type="text" 
+                            placeholder="Search users..." 
+                            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+                        >
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Nav Items -->
+                <div class="flex items-center space-x-6">
+                    <a href="/feed" class="text-purple-600 hover:text-purple-700">
+                        <i class="fas fa-home text-xl"></i>
+                    </a>
+                    <a href="/profile" class="text-gray-600 hover:text-purple-600">
+                        <i class="fas fa-user text-xl"></i>
+                    </a>
+                    <a href="/logout" class="text-gray-600 hover:text-red-600">
+                        <i class="fas fa-sign-out-alt text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Create Post Card -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex items-start space-x-4">
+                <img 
+                    src="<%= user.profilePicture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name) + '&background=667eea&color=fff' %>" 
+                    alt="Profile" 
+                    class="w-12 h-12 rounded-full profile-pic"
+                >
+                <form action="/post" method="POST" enctype="multipart/form-data" class="flex-1">
+                    <textarea 
+                        name="content" 
+                        placeholder="What's on your mind, <%= user.name %>?" 
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 resize-none"
+                        rows="3"
+                        required
+                    ></textarea>
+                    
+                    <div class="flex items-center justify-between mt-3">
+                        <label class="flex items-center space-x-2 cursor-pointer text-gray-600 hover:text-purple-600">
+                            <i class="fas fa-image text-xl"></i>
+                            <span class="text-sm">Add Photo</span>
+                            <input type="file" name="image" accept="image/*" class="hidden" id="imageInput">
+                        </label>
+                        
+                        <button 
+                            type="submit" 
+                            class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all"
+                        >
+                            <i class="fas fa-paper-plane mr-2"></i>Post
+                        </button>
+                    </div>
+                    <div id="imagePreview" class="mt-3"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Posts Feed -->
+        <% if (posts && posts.length > 0) { %>
+            <% posts.forEach(post => { %>
+                <div class="bg-white rounded-lg shadow-md mb-6 post-card">
+                    <!-- Post Header -->
+                    <div class="p-4 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <img 
+                                src="<%= post.user.profilePicture || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(post.user.name) + '&background=667eea&color=fff' %>" 
+                                alt="<%= post.user.name %>" 
+                                class="w-10 h-10 rounded-full profile-pic"
+                            >
+                            <div>
+                                <a href="/profile/<%= post.user.username %>" class="font-semibold text-gray-800 hover:text-purple-600">
+                                    <%= post.user.name %>
+                                </a>
+                                <p class="text-xs text-gray-500">@<%= post.user.username %> · <%= new Date(post.date).toLocaleDateString() %></p>
+                            </div>
+                        </div>
+                        
+                        <% if (post.user._id.toString() === user._id.toString()) { %>
+                            <form action="/delete/<%= post._id %>" method="POST" class="inline">
+                                <button type="submit" class="text-gray-400 hover:text-red-600" onclick="return confirm('Delete this post?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+
+                    <!-- Post Content -->
+                    <div class="px-4 pb-3">
+                        <p class="text-gray-800 whitespace-pre-wrap"><%= post.content %></p>
+                    </div>
+
+                    <!-- Post Image -->
+                    <% if (post.image) { %>
+                        <img src="<%= post.image %>" alt="Post image" class="w-full">
+                    <% } %>
+
+                    <!-- Post Actions -->
+                    <div class="p-4 border-t border-gray-100">
+                        <div class="flex items-center space-x-6">
+                            <button 
+                                class="like-btn flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors <%= post.likes.some(like => like._id && like._id.toString() === user._id.toString()) ? 'liked' : '' %>"
+                                data-post-id="<%= post._id %>"
+                                onclick="toggleLike(this)"
+                            >
+                                <i class="<%= post.likes.some(like => like._id && like._id.toString() === user._id.toString()) ? 'fas' : 'far' %> fa-heart text-xl"></i>
+                                <span class="like-count"><%= post.likes.length %></span>
+                            </button>
+                            
+                            <button class="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors">
+                                <i class="far fa-comment text-xl"></i>
+                                <span>Comment</span>
+                            </button>
+                            
+                            <button class="flex items-center space-x-2 text-gray-600 hover:text-green-500 transition-colors">
+                                <i class="far fa-share-square text-xl"></i>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="bg-white rounded-lg shadow-md p-12 text-center">
+                <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">No posts yet</h3>
+                <p class="text-gray-500">Be the first to share something!</p>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        // Image preview
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const preview = document.getElementById('imagePreview');
+            const file = e.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <div class="relative inline-block">
+                            <img src="${e.target.result}" class="max-h-48 rounded-lg">
+                            <button type="button" onclick="clearImage()" class="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600">
+                                <i class="fas fa-times text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function clearImage() {
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+        }
+
+        // Like toggle
+        async function toggleLike(button) {
+            const postId = button.dataset.postId;
+            
+            try {
+                const response = await fetch(`/like/${postId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                // Update like count
+                const likeCount = button.querySelector('.like-count');
+                likeCount.textContent = data.likes;
+                
+                // Toggle heart icon
+                const heartIcon = button.querySelector('i');
+                if (data.liked) {
+                    heartIcon.classList.remove('far');
+                    heartIcon.classList.add('fas');
+                    button.classList.add('liked');
+                } else {
+                    heartIcon.classList.remove('fas');
+                    heartIcon.classList.add('far');
+                    button.classList.remove('liked');
+                }
+            } catch(err) {
+                console.error('Error liking post:', err);
+            }
+        }
+    </script>
+</body>
+</html>
